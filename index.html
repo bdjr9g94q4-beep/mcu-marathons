@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MCU Marathon">
+<meta name="theme-color" content="#080508">
+<title>MCU Marathon</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#080508;
+  --card:#120a10;
+  --card2:#160d14;
+  --border:#2a1525;
+  --red:#c0392b;
+  --red2:#e8453c;
+  --crimson:#8b1a1a;
+  --gold:#f0a500;
+  --purple:#9b59b6;
+  --blue:#4cc9f0;
+  --green:#52d68a;
+  --rose:#ff6b8a;
+  --text:#f0e8ef;
+  --muted:#6b4a65;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%;scroll-behavior:smooth}
+body{background:var(--void);color:var(--text);font-family:'Inter',sans-serif;min-height:100%;overscroll-behavior:none}
+
+/* STARFIELD */
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.star{position:absolute;border-radius:50%;animation:twinkle var(--d,3s) ease-in-out infinite var(--delay,0s)}
+@keyframes twinkle{0%,100%{opacity:var(--min,.1)}50%{opacity:var(--max,.8)}}
+
+/* HERO */
+.hero{position:relative;z-index:1;text-align:center;padding:max(env(safe-area-inset-top),52px) 24px 40px;background:radial-gradient(ellipse 120% 90% at 50% -5%,#5a0a0a 0%,#2d0515 35%,#120208 65%,transparent 85%)}
+.hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#c0392b60,#f0a50040,transparent)}
+.eyebrow{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.35em;color:var(--gold);text-transform:uppercase;margin-bottom:16px;opacity:.85}
+.logo{font-size:clamp(50px,14vw,92px);font-weight:900;line-height:.88;letter-spacing:.02em;background:linear-gradient(160deg,#ffffff 0%,#ffb3b3 25%,#c0392b 55%,#f0a500 85%,#ffcc44 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 50px #c0392b50)}
+.logo-sub{font-size:clamp(14px,4vw,26px);font-weight:300;letter-spacing:.5em;color:#ffffff20;text-transform:uppercase;margin-top:6px}
+.hero-desc{font-size:11px;color:var(--muted);margin-top:16px;letter-spacing:.04em;line-height:1.7}
+.hero-tags{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.htag{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:20px;border:1px solid;opacity:.7}
+
+/* PROGRESS */
+.progress-wrap{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:28px 20px 0}
+.progress-top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px}
+.progress-nums{display:flex;align-items:baseline;gap:5px}
+.progress-big{font-family:'Space Mono',monospace;font-size:36px;font-weight:700;color:var(--red2);line-height:1;text-shadow:0 0 30px #c0392b60}
+.progress-of{font-size:12px;color:var(--muted)}
+.progress-pct{font-family:'Space Mono',monospace;font-size:14px;color:var(--muted)}
+.track{height:6px;background:#ffffff08;border-radius:3px;overflow:hidden;box-shadow:inset 0 1px 4px #00000060}
+.fill{height:100%;width:0%;background:linear-gradient(90deg,#8b1a1a,#c0392b,#e8453c,#f0a500);border-radius:3px;transition:width .5s cubic-bezier(.4,0,.2,1);box-shadow:0 0 16px #c0392b70}
+.phase-mini{display:flex;gap:3px;margin-top:10px;flex-wrap:wrap}
+.phase-dot{height:3px;flex:1;border-radius:2px;min-width:10px;transition:all .3s}
+
+/* STATS ROW */
+.stats-row{position:relative;z-index:1;max-width:640px;margin:16px auto 0;padding:0 20px;display:flex;gap:10px}
+.stat-box{flex:1;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px;text-align:center}
+.stat-num{font-family:'Space Mono',monospace;font-size:18px;font-weight:700;color:var(--text)}
+.stat-lbl{font-size:9px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+
+/* FILTERS */
+.filters{position:relative;z-index:1;display:flex;gap:6px;padding:20px 16px 0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-width:640px;margin:0 auto}
+.filters::-webkit-scrollbar{display:none}
+.fbtn{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:8px 15px;border-radius:40px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap;transition:all .2s;-webkit-appearance:none}
+.fbtn.on{border-color:var(--red2);color:var(--red2);background:rgba(232,69,60,.1);box-shadow:0 0 16px rgba(192,57,43,.2)}
+.fbtn:hover:not(.on){border-color:#3a1a30;color:#8a6a84}
+.rbtn{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:8px 15px;border-radius:40px;border:1px solid #c0392b40;background:transparent;color:#c0392b70;cursor:pointer;white-space:nowrap;-webkit-appearance:none;transition:all .2s}
+.rbtn:hover{color:var(--red);border-color:var(--red);background:rgba(192,57,43,.08)}
+
+/* SEARCH */
+.search-wrap{position:relative;z-index:1;max-width:640px;margin:12px auto 0;padding:0 16px}
+.search{width:100%;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 16px;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;outline:none;transition:border-color .2s}
+.search::placeholder{color:var(--muted)}
+.search:focus{border-color:#3a1a30}
+
+/* CONTENT */
+.content{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:20px 12px max(env(safe-area-inset-bottom),50px)}
+
+/* PHASE */
+.phase-hdr{display:flex;align-items:center;gap:10px;margin:32px 4px 12px}
+.phase-name{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.phase-rule{flex:1;height:1px;opacity:.2}
+.phase-n{font-family:'Space Mono',monospace;font-size:9px;color:var(--muted);white-space:nowrap}
+.phase-prog{font-family:'Space Mono',monospace;font-size:9px;white-space:nowrap}
+
+/* CARD */
+.card{display:flex;align-items:center;gap:10px;padding:13px 14px;background:var(--card);border:1px solid var(--border);border-left:3px solid transparent;border-radius:12px;margin-bottom:5px;cursor:pointer;transition:transform .15s,background .2s,opacity .2s,border-color .2s;user-select:none;-webkit-user-select:none;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#ffffff04,transparent 60%);pointer-events:none}
+.card:hover{background:var(--card2);border-color:#3a1a30}
+.card:active{transform:scale(.983);opacity:.7}
+.card.done{background:#080f08;border-color:#0f1a0f;opacity:.55}
+.card.done:hover{opacity:.75}
+.card.soon{opacity:.4;cursor:default;border-style:dashed}
+.card.hide{display:none}
+.card.xmen{border-left-color:#f0a50070 !important}
+.card.xmen.done{border-left-color:#52d68a50 !important}
+
+.cnum{font-family:'Space Mono',monospace;font-size:9px;color:var(--muted);min-width:22px;text-align:right;flex-shrink:0}
+.cicon{font-size:17px;min-width:22px;text-align:center;flex-shrink:0}
+.cbody{flex:1;min-width:0}
+.ctitle{font-size:13px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color .2s}
+.card.done .ctitle{text-decoration:line-through;color:var(--muted)}
+.cmeta{font-size:10px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.cbadge{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:5px;border:1px solid;white-space:nowrap;flex-shrink:0}
+.bf{color:#e8453c;border-color:#e8453c40;background:#e8453c10}
+.bs{color:#4cc9f0;border-color:#4cc9f040;background:#4cc9f010}
+.bp{color:#c67cff;border-color:#c67cff40;background:#c67cff10}
+.ba{color:#52d68a;border-color:#52d68a40;background:#52d68a10}
+.bu{color:#f0a500;border-color:#f0a50040;background:#f0a50010}
+.bx{color:#f0a500;border-color:#f0a50050;background:#f0a50012}
+
+.ccheck{width:27px;height:27px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;transition:all .25s;color:transparent;background:transparent}
+.card.done .ccheck{background:var(--green);border-color:var(--green);color:#000;box-shadow:0 0 12px #52d68a50}
+
+/* UNIVERSE TAG */
+.universe-tag{font-family:'Space Mono',monospace;font-size:7px;letter-spacing:.06em;text-transform:uppercase;padding:2px 5px;border-radius:3px;margin-left:4px;vertical-align:middle;border:1px solid #f0a50050;color:#f0a50090;background:#f0a50008}
+
+/* COMPLETE */
+.win{display:none;text-align:center;padding:36px 24px;margin:16px 0;background:linear-gradient(135deg,#1a0505,#0a1a0a);border:1px solid var(--gold);border-radius:20px;box-shadow:0 0 60px #f0a50020}
+.win.show{display:block}
+.win h2{font-size:30px;font-weight:900;background:linear-gradient(135deg,#e8453c,#f0a500,#52d68a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:12px}
+.win p{font-size:12px;color:var(--muted);line-height:1.8}
+
+/* TOAST */
+.toast{position:fixed;bottom:max(env(safe-area-inset-bottom),28px);left:50%;transform:translateX(-50%) translateY(80px);background:#120a10;border:1px solid var(--green);color:var(--green);font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em;padding:10px 24px;border-radius:40px;transition:transform .3s cubic-bezier(.4,0,.2,1);pointer-events:none;z-index:999;white-space:nowrap;box-shadow:0 4px 30px #00000090}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+@keyframes pulse-green{0%{box-shadow:0 0 0 0 #52d68a60}70%{box-shadow:0 0 0 12px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.card.just-done .ccheck{animation:pulse-green .6s ease-out}
+
+/* SECTION DIVIDER */
+.universe-divider{display:flex;align-items:center;gap:10px;margin:20px 4px 8px;padding:8px 12px;background:linear-gradient(90deg,#1a0f08,transparent);border-left:2px solid var(--gold);border-radius:4px}
+.ud-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.ud-desc{font-size:9px;color:var(--muted);margin-left:8px}
+
+/* STAR RATING */
+.stars{display:flex;gap:2px;flex-shrink:0;align-items:center}
+.star-btn{font-size:14px;cursor:pointer;transition:transform .15s,opacity .15s;opacity:.25;line-height:1;background:none;border:none;padding:2px;-webkit-appearance:none;color:var(--gold)}
+.star-btn.lit{opacity:1}
+.star-btn:hover{transform:scale(1.25);opacity:1}
+.stars:hover .star-btn{opacity:.5}
+.stars:hover .star-btn:hover~.star-btn{opacity:.5}
+.stars.rated .star-btn.lit{text-shadow:0 0 8px #f0a500}
+.card.soon .stars{pointer-events:none;opacity:.2}
+
+/* EXPAND BUTTON */
+.expand-btn{font-size:11px;background:none;border:none;cursor:pointer;color:var(--muted);padding:4px 6px;border-radius:6px;transition:all .2s;flex-shrink:0;line-height:1}
+.expand-btn:hover{color:var(--text);background:#ffffff08}
+.expand-btn.open{color:var(--gold)}
+
+/* DETAIL PANEL */
+.detail{display:none;padding:12px 14px 14px 58px;background:var(--card);border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;margin-top:-6px;margin-bottom:5px}
+.detail.open{display:block}
+.detail-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.detail-label{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);min-width:60px;flex-shrink:0}
+/* REWATCH */
+.rewatch-wrap{display:flex;align-items:center;gap:8px}
+.rw-btn{font-family:'Space Mono',monospace;font-size:11px;width:26px;height:26px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;-webkit-appearance:none}
+.rw-btn:hover{border-color:var(--rose);color:var(--rose)}
+.rw-count{font-family:'Space Mono',monospace;font-size:15px;font-weight:700;color:var(--text);min-width:20px;text-align:center}
+.rw-label{font-size:10px;color:var(--muted)}
+/* NOTES */
+.note-area{width:100%;background:#0a060a;border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:'Inter',sans-serif;font-size:12px;line-height:1.6;resize:vertical;min-height:64px;outline:none;transition:border-color .2s}
+.note-area::placeholder{color:var(--muted)}
+.note-area:focus{border-color:#3a1a30}
+.note-saved{font-family:'Space Mono',monospace;font-size:8px;color:var(--green);opacity:0;transition:opacity .3s;margin-left:8px}
+.note-saved.show{opacity:1}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#2a1525;border-radius:2px}
+</style>
+</head>
+<body>
+<div id="stars"></div>
+
+<div class="hero">
+  <div class="eyebrow">The Complete Marvel Cinematic Experience · Chronological Order</div>
+  <div class="logo">INFINITY<br>MARATHON</div>
+  <div class="logo-sub">MCU · X-MEN · MARVEL</div>
+  <div class="hero-desc">Every Marvel film, series, special & animated show in chronological order<br>including the X-Men saga, Deadpool, and all upcoming releases</div>
+  <div class="hero-tags">
+    <span class="htag" style="color:#e8453c;border-color:#e8453c50">MCU Films</span>
+    <span class="htag" style="color:#4cc9f0;border-color:#4cc9f050">Disney+ Series</span>
+    <span class="htag" style="color:#f0a500;border-color:#f0a50050">X-Men Saga</span>
+    <span class="htag" style="color:#c67cff;border-color:#c67cff50">Specials</span>
+    <span class="htag" style="color:#52d68a;border-color:#52d68a50">Animated</span>
+  </div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-top">
+    <div class="progress-nums">
+      <span class="progress-big" id="wc">0</span>
+      <span class="progress-of">&nbsp;/ <span id="tc">0</span> watched</span>
+    </div>
+    <span class="progress-pct" id="pc">0%</span>
+  </div>
+  <div class="track"><div class="fill" id="fill"></div></div>
+  <div class="phase-mini" id="phase-mini"></div>
+</div>
+
+<div class="stats-row">
+  <div class="stat-box">
+    <div class="stat-num" id="s-films">0</div>
+    <div class="stat-lbl">Films</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-num" id="s-series">0</div>
+    <div class="stat-lbl">Series</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-num" id="s-left">0</div>
+    <div class="stat-lbl">Remaining</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-num" id="s-streak">—</div>
+    <div class="stat-lbl">Next Up</div>
+  </div>
+</div>
+
+<div class="search-wrap">
+  <input class="search" type="text" id="search" placeholder="🔍  Search titles…">
+</div>
+
+<div class="filters">
+  <button class="fbtn on" data-f="all">All</button>
+  <button class="fbtn" data-f="unwatched">Unwatched</button>
+  <button class="fbtn" data-f="done">Watched</button>
+  <button class="fbtn" data-f="film">Films</button>
+  <button class="fbtn" data-f="series">Series</button>
+  <button class="fbtn" data-f="special">Specials</button>
+  <button class="fbtn" data-f="xmen">X-Men</button>
+  <button class="fbtn" data-f="rated">⭐ Rated</button>
+  <button class="rbtn" id="rbtn">↺ Reset</button>
+</div>
+
+<div class="content">
+  <div class="win" id="win">
+    <h2>🎉 Marathon Complete!</h2>
+    <p>You've witnessed the entire Marvel Cinematic Experience.<br><br>
+    <em>"Part of the journey is the end."</em> — Tony Stark<br><br>
+    <em>"The whole world's gonna know what you did here."</em> — Charles Xavier</p>
+  </div>
+  <div id="list"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = [
+  // ── X-MEN ERA (Fox Universe, chronological in-world) ──────────────────
+  {phase:"X-Men Saga — Origins & Early Days",color:"#f0a500",xmen:true,entries:[
+    {id:101,t:"X-Men: First Class",type:"film",xmen:true,i:"🧬",y:"1962",n:"Xavier & Magneto found the X-Men · Fox Universe"},
+    {id:102,t:"X-Men Origins: Wolverine",type:"film",xmen:true,i:"🐺",y:"1845–1979",n:"Logan's brutal origin story · Fox Universe"},
+    {id:103,t:"X-Men: Days of Future Past",type:"film",xmen:true,i:"⏳",y:"1973 / 2023",n:"Time travel rewrites the timeline · Fox Universe"},
+    {id:104,t:"X-Men: Apocalypse",type:"film",xmen:true,i:"☥",y:"1983",n:"En Sabah Nur awakens · Fox Universe"},
+    {id:105,t:"X-Men: Dark Phoenix",type:"film",xmen:true,i:"🔥",y:"1992",n:"Jean Grey's power unleashed · Fox Universe"},
+    {id:106,t:"X-Men",type:"film",xmen:true,i:"🧬",y:"2000",n:"Mutants vs. Magneto · Fox Universe"},
+    {id:107,t:"X2: X-Men United",type:"film",xmen:true,i:"🧬",y:"2003",n:"Stryker's war on mutants · Fox Universe"},
+    {id:108,t:"X-Men: The Last Stand",type:"film",xmen:true,i:"💊",y:"2006",n:"The mutant cure & Phoenix · Fox Universe"},
+    {id:109,t:"The Wolverine",type:"film",xmen:true,i:"🐺",y:"2013",n:"Logan in Japan · Fox Universe"},
+    {id:110,t:"Logan",type:"film",xmen:true,i:"🐺",y:"2029",n:"The last ride of Wolverine · Fox Universe"},
+    {id:111,t:"The New Mutants",type:"film",xmen:true,i:"💀",y:"Near future",n:"Young mutants trapped in a facility · Fox Universe"},
+  ]},
+  {phase:"Deadpool (Fox → MCU Bridge)",color:"#e8453c",xmen:true,entries:[
+    {id:112,t:"Deadpool",type:"film",xmen:true,i:"🗡️",y:"2016",n:"Wade Wilson becomes the Merc with a Mouth"},
+    {id:113,t:"Deadpool 2",type:"film",xmen:true,i:"🗡️",y:"2018",n:"Cable, X-Force & time travel shenanigans"},
+  ]},
+
+  // ── MCU PROPER ─────────────────────────────────────────────────────────
+  {phase:"Ancient History",color:"#9b59b6",entries:[
+    {id:1,t:"Eyes of Wakanda",type:"animated",i:"🌍",y:"1260 BC – 1896",n:"Anthology series"},
+  ]},
+  {phase:"Phase 1 — The Infinity Saga Begins",color:"#c0392b",entries:[
+    {id:2,t:"Captain America: The First Avenger",type:"film",i:"🛡️",y:"1942",n:"Where it all starts"},
+    {id:3,t:"One Shot: Agent Carter",type:"special",i:"💄",y:"1946",n:"Short film"},
+    {id:4,t:"Captain Marvel",type:"film",i:"⚡",y:"1995",n:"Carol Danvers origin"},
+    {id:5,t:"Iron Man",type:"film",i:"🤖",y:"2008",n:"The MCU begins"},
+    {id:6,t:"Iron Man 2",type:"film",i:"🤖",y:"2010",n:"Tony vs. Whiplash"},
+    {id:7,t:"The Incredible Hulk",type:"film",i:"💚",y:"2010",n:"Banner on the run"},
+    {id:8,t:"One Shot: A Funny Thing… Thor's Hammer",type:"special",i:"🔨",y:"2010",n:"Short film"},
+    {id:9,t:"Thor",type:"film",i:"⚡",y:"2011",n:"God of Thunder arrives"},
+    {id:10,t:"One Shot: The Consultant",type:"special",i:"🕴️",y:"2011",n:"Short film"},
+    {id:11,t:"The Avengers",type:"film",i:"🅰️",y:"2012",n:"Earth's Mightiest Heroes"},
+    {id:12,t:"One Shot: Item 47",type:"special",i:"🔫",y:"2012",n:"Short film"},
+    {id:13,t:"Thor: The Dark World",type:"film",i:"🌑",y:"2013",n:"Aether & dark elves"},
+    {id:14,t:"Iron Man 3",type:"film",i:"🤖",y:"2013",n:"Tony faces the Mandarin"},
+    {id:15,t:"One Shot: All Hail the King",type:"special",i:"👑",y:"2014",n:"Short film"},
+    {id:16,t:"Captain America: The Winter Soldier",type:"film",i:"🛡️",y:"2014",n:"HYDRA within S.H.I.E.L.D."},
+  ]},
+  {phase:"Phase 2 — Guardians & Defenders",color:"#8e1a4a",entries:[
+    {id:17,t:"Guardians of the Galaxy",type:"film",i:"🌌",y:"2014",n:"A-holes saving the galaxy"},
+    {id:18,t:"Guardians of the Galaxy Vol. 2",type:"film",i:"🌌",y:"2014",n:"Ego revealed"},
+    {id:19,t:"I Am Groot — S1 & S2",type:"animated",i:"🌱",y:"2014–2023",n:"Short animated episodes"},
+    {id:20,t:"Daredevil — Season 1",type:"series",i:"😈",y:"2015",n:"Hell's Kitchen vigilante"},
+    {id:21,t:"Jessica Jones — Season 1",type:"series",i:"🥊",y:"2015",n:"VS Kilgrave"},
+    {id:22,t:"Avengers: Age of Ultron",type:"film",i:"🤖",y:"2015",n:"Ultron & the Vision"},
+    {id:23,t:"Ant-Man",type:"film",i:"🐜",y:"2015",n:"Heist at subatomic scale"},
+    {id:24,t:"Daredevil — Season 2",type:"series",i:"😈",y:"2016",n:"Punisher & Elektra join"},
+    {id:25,t:"Luke Cage — Season 1",type:"series",i:"💪",y:"2016",n:"Harlem's bulletproof hero"},
+    {id:26,t:"Iron Fist — Season 1",type:"series",i:"☯️",y:"2016",n:"Danny Rand returns"},
+    {id:27,t:"The Defenders",type:"series",i:"🦅",y:"2016",n:"Netflix heroes unite"},
+    {id:28,t:"Captain America: Civil War",type:"film",i:"🛡️",y:"2016",n:"Team Cap vs Team Iron Man"},
+    {id:29,t:"Black Widow",type:"film",i:"🕷️",y:"2016",n:"Natasha faces her past"},
+    {id:30,t:"Black Panther",type:"film",i:"🐾",y:"2017",n:"Wakanda forever"},
+    {id:31,t:"Spider-Man: Homecoming",type:"film",i:"🕷️",y:"2017",n:"Friendly neighborhood Spidey"},
+    {id:32,t:"The Punisher — Season 1",type:"series",i:"💀",y:"2017",n:"Frank Castle's war"},
+    {id:33,t:"Doctor Strange",type:"film",i:"🔮",y:"2017",n:"Mystic arts begin"},
+    {id:34,t:"Jessica Jones — Season 2",type:"series",i:"🥊",y:"2018",n:"Jessica's origins"},
+    {id:35,t:"Luke Cage — Season 2",type:"series",i:"💪",y:"2018",n:"Mariah vs Bushmaster"},
+    {id:36,t:"Iron Fist — Season 2",type:"series",i:"☯️",y:"2018",n:"Misty & Colleen team up"},
+    {id:37,t:"Daredevil — Season 3",type:"series",i:"😈",y:"2018",n:"Kingpin returns"},
+    {id:38,t:"Thor: Ragnarok",type:"film",i:"⚡",y:"2017",n:"Hela & the gladiator ring"},
+    {id:39,t:"The Punisher — Season 2",type:"series",i:"💀",y:"2019",n:"Frank Castle continues"},
+    {id:40,t:"Jessica Jones — Season 3",type:"series",i:"🥊",y:"2019",n:"Final season"},
+    {id:41,t:"Ant-Man and the Wasp",type:"film",i:"🐜",y:"2018",n:"Quantum realm adventure"},
+  ]},
+  {phase:"Phase 3 — Infinity Saga Finale",color:"#c0392b",entries:[
+    {id:42,t:"Avengers: Infinity War",type:"film",i:"💎",y:"2018",n:"Thanos assembles the gauntlet"},
+    {id:43,t:"Avengers: Endgame",type:"film",i:"🏆",y:"2023",n:"Whatever it takes"},
+    {id:44,t:"Spider-Man: Far From Home",type:"film",i:"🕷️",y:"2023",n:"After the Blip"},
+  ]},
+  {phase:"Phase 4 — Multiverse Saga Begins",color:"#6c2fa0",entries:[
+    {id:45,t:"Loki — Season 1",type:"series",i:"🐍",y:"2023+",n:"TVA & timeline chaos"},
+    {id:46,t:"WandaVision",type:"series",i:"🌀",y:"2023",n:"Westview sitcom mystery"},
+    {id:47,t:"The Falcon and the Winter Soldier",type:"series",i:"🦅",y:"2024",n:"Sam becomes Cap"},
+    {id:48,t:"Loki — Season 2",type:"series",i:"🐍",y:"2024",n:"He Who Remains revealed"},
+    {id:49,t:"What If...? — Seasons 1–3",type:"animated",i:"🎭",y:"Various",n:"Multiverse anthology"},
+    {id:50,t:"Shang-Chi and the Legend of the Ten Rings",type:"film",i:"🐉",y:"2024",n:"Master of martial arts"},
+    {id:51,t:"Eternals",type:"film",i:"✨",y:"2024",n:"Ancient celestial beings"},
+    {id:52,t:"Hawkeye",type:"series",i:"🏹",y:"2024",n:"Kate Bishop introduced"},
+    {id:53,t:"Spider-Man: No Way Home",type:"film",i:"🕷️",y:"2024",n:"The multiverse cracks open"},
+    {id:54,t:"Doctor Strange in the Multiverse of Madness",type:"film",i:"🔮",y:"2024",n:"Wanda goes dark"},
+    {id:55,t:"Ms. Marvel",type:"series",i:"💫",y:"2024",n:"Kamala Khan awakens"},
+    {id:56,t:"Moon Knight",type:"series",i:"🌙",y:"2024",n:"Marc Spector's mystery"},
+    {id:57,t:"She-Hulk: Attorney at Law",type:"series",i:"💚",y:"2024",n:"Jennifer Walters, Esq."},
+    {id:58,t:"Werewolf by Night",type:"special",i:"🐺",y:"2024",n:"Halloween special"},
+    {id:59,t:"Thor: Love and Thunder",type:"film",i:"⚡",y:"2024",n:"Jane becomes Thor"},
+    {id:60,t:"Black Panther: Wakanda Forever",type:"film",i:"🐾",y:"2024",n:"Honoring Chadwick"},
+    {id:61,t:"Guardians of the Galaxy Holiday Special",type:"special",i:"🎄",y:"2024",n:"Christmas special"},
+    {id:62,t:"Secret Invasion",type:"series",i:"👽",y:"2025",n:"Skrulls among us"},
+    {id:63,t:"Echo",type:"series",i:"🦻",y:"2025",n:"Maya Lopez's story"},
+  ]},
+  {phase:"Phase 5 — Multiverse Deepens",color:"#a0213a",entries:[
+    {id:64,t:"Ant-Man and the Wasp: Quantumania",type:"film",i:"🐜",y:"2025",n:"Kang in the Quantum Realm"},
+    {id:65,t:"Guardians of the Galaxy Vol. 3",type:"film",i:"🌌",y:"2025",n:"Rocket's origin revealed"},
+    {id:66,t:"The Marvels",type:"film",i:"⚡",y:"2025",n:"Carol, Kamala & Monica"},
+    {id:67,t:"Deadpool & Wolverine",type:"film",xmen:true,i:"🗡️",y:"2025",n:"Wade & Logan enter the MCU — Fox meets MCU"},
+    {id:68,t:"Agatha All Along",type:"series",i:"🧙‍♀️",y:"2025",n:"The Witches' Road"},
+    {id:69,t:"Captain America: Brave New World",type:"film",i:"🛡️",y:"2025",n:"Sam Wilson as Cap"},
+    {id:70,t:"Daredevil: Born Again — Season 1",type:"series",i:"😈",y:"2025",n:"Matt Murdock returns"},
+    {id:71,t:"Thunderbolts*",type:"film",i:"⚡",y:"2025",n:"Antiheroes assemble"},
+  ]},
+  {phase:"Phase 6 — Road to Doomsday",color:"#c0392b",entries:[
+    {id:72,t:"Wonder Man",type:"series",i:"🌟",y:"2025–2026",n:"Simon Williams, Hollywood hero"},
+    {id:73,t:"The Fantastic Four: First Steps",type:"film",i:"🔥",y:"1964 (alt. timeline)",n:"The First Family arrives"},
+    {id:74,t:"Daredevil: Born Again — Season 2",type:"series",i:"😈",y:"2026",n:"Crime saga continues"},
+    {id:75,t:"The Punisher: One Last Kill",type:"special",i:"💀",y:"2026",n:"Frank Castle's last mission"},
+    {id:76,t:"Spider-Man: Brand New Day",type:"upcoming",i:"🕷️",y:"July 25, 2026",n:"Next chapter for Peter Parker"},
+    {id:77,t:"Avengers: Doomsday",type:"upcoming",i:"💥",y:"December 2026",n:"Doctor Doom rises · RDJ returns"},
+    {id:78,t:"Avengers: Secret Wars",type:"upcoming",i:"🌍",y:"2027",n:"The ultimate multiversal battle"},
+  ]},
+];
+
+const ALL = DATA.flatMap(p=>p.entries);
+const WATCHABLE = ALL.filter(e=>e.type!=='upcoming');
+const KEY = 'mcu-marathon-v3';
+const RKEY = 'mcu-ratings-v3';
+const NKEY = 'mcu-notes-v3';
+const RWKEY = 'mcu-rewatches-v3';
+
+let watched = new Set();
+let ratings = {};
+let notes = {};
+let rewatches = {};
+try{watched=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch{}
+try{ratings=JSON.parse(localStorage.getItem(RKEY)||'{}')}catch{}
+try{notes=JSON.parse(localStorage.getItem(NKEY)||'{}')}catch{}
+try{rewatches=JSON.parse(localStorage.getItem(RWKEY)||'{}')}catch{}
+let filter='all';
+let query='';
+
+// ── STARS ──────────────────────────────────────────────────────────────────
+(()=>{
+  const s=document.getElementById('stars');
+  for(let i=0;i<90;i++){
+    const el=document.createElement('div');
+    el.className='star';
+    const size=Math.random()*1.8+.4;
+    const r=Math.random();
+    const col=r<.15?'#ffaaaa':r<.25?'#f0a500':'#ffffff';
+    el.style.cssText=`width:${size}px;height:${size}px;left:${Math.random()*100}%;top:${Math.random()*100}%;background:${col};--d:${2+Math.random()*5}s;--delay:${Math.random()*5}s;--min:${.05+Math.random()*.1};--max:${.3+Math.random()*.7}`;
+    s.appendChild(el);
+  }
+})();
+
+// ── SAVE ──────────────────────────────────────────────────────────────────
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify([...watched]))}catch{}
+  try{localStorage.setItem(RKEY,JSON.stringify(ratings))}catch{}
+  try{localStorage.setItem(NKEY,JSON.stringify(notes))}catch{}
+  try{localStorage.setItem(RWKEY,JSON.stringify(rewatches))}catch{}
+}
+
+// ── TOAST ──────────────────────────────────────────────────────────────────
+let toastT;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1800);
+}
+
+// ── PROGRESS ──────────────────────────────────────────────────────────────
+function progress(){
+  const done=WATCHABLE.filter(e=>watched.has(e.id)).length;
+  const total=WATCHABLE.length;
+  const pct=total?Math.round(done/total*100):0;
+  document.getElementById('wc').textContent=done;
+  document.getElementById('tc').textContent=total;
+  document.getElementById('pc').textContent=pct+'%';
+  document.getElementById('fill').style.width=pct+'%';
+  document.getElementById('win').classList.toggle('show',done===total&&total>0);
+
+  // Stats
+  const dFilms=WATCHABLE.filter(e=>e.type==='film'&&watched.has(e.id)).length;
+  const dSeries=WATCHABLE.filter(e=>e.type==='series'&&watched.has(e.id)).length;
+  document.getElementById('s-films').textContent=dFilms;
+  document.getElementById('s-series').textContent=dSeries;
+  document.getElementById('s-left').textContent=total-done;
+  const next=WATCHABLE.find(e=>!watched.has(e.id));
+  document.getElementById('s-streak').textContent=next?`#${String(next.id).padStart(2,'0')}`:'✓';
+
+  // Phase dots
+  const mini=document.getElementById('phase-mini');
+  mini.innerHTML='';
+  DATA.forEach(p=>{
+    const pw=p.entries.filter(e=>e.type!=='upcoming'&&watched.has(e.id)).length;
+    const pt=p.entries.filter(e=>e.type!=='upcoming').length;
+    if(!pt)return;
+    const d=document.createElement('div');
+    d.className='phase-dot';
+    d.style.background=`linear-gradient(90deg,${p.color} ${pw/pt*100}%,#ffffff08 0%)`;
+    d.title=p.phase+` (${pw}/${pt})`;
+    mini.appendChild(d);
+  });
+}
+
+// ── BADGE ─────────────────────────────────────────────────────────────────
+const BADGE={film:'bf',series:'bs',special:'bp',animated:'ba',upcoming:'bu'};
+const BLABEL={film:'Film',series:'Series',special:'Special',animated:'Animated',upcoming:'Upcoming'};
+
+// ── RENDER ────────────────────────────────────────────────────────────────
+function render(){
+  const list=document.getElementById('list');
+  list.innerHTML='';
+
+  DATA.forEach(phase=>{
+    const grp=document.createElement('div');
+    grp.className='phase-group';
+    grp.dataset.xmen=phase.xmen?'1':'0';
+
+    const hdr=document.createElement('div');
+    hdr.className='phase-hdr';
+    const pw=phase.entries.filter(e=>e.type!=='upcoming'&&watched.has(e.id)).length;
+    const pt=phase.entries.filter(e=>e.type!=='upcoming').length;
+    hdr.innerHTML=`
+      <span class="phase-name" style="color:${phase.color}">${phase.phase}</span>
+      <div class="phase-rule" style="background:${phase.color}"></div>
+      <span class="phase-prog" style="color:${phase.color}90">${pw}/${pt}</span>`;
+    grp.appendChild(hdr);
+
+    phase.entries.forEach(e=>{
+      const isD=watched.has(e.id);
+      const card=document.createElement('div');
+      card.className=`card${isD?' done':''}${e.type==='upcoming'?' soon':''}${e.xmen?' xmen':''}`;
+      card.dataset.id=e.id;
+      card.dataset.type=e.type;
+      card.dataset.xmen=e.xmen?'1':'0';
+      card.dataset.title=e.t.toLowerCase();
+      if(!e.xmen) card.style.borderLeftColor=isD?'#52d68a50':phase.color+'90';
+
+      const xTag=e.xmen&&e.type!=='upcoming'?`<span class="universe-tag">X-Men</span>`:'';
+      const r=ratings[e.id]||0;
+      const rw=rewatches[e.id]||0;
+      const starsHtml=`<div class="stars${r>0?' rated':''}" data-id="${e.id}">${[1,2,3,4,5].map(n=>`<button class="star-btn${n<=r?' lit':''}" data-star="${n}">★</button>`).join('')}</div>`;
+      const isUpcoming=e.type==='upcoming';
+      card.innerHTML=`
+        <span class="cnum">${String(e.id).padStart(3,'0')}</span>
+        <span class="cicon">${e.i}</span>
+        <div class="cbody">
+          <div class="ctitle">${e.t}${xTag}</div>
+          <div class="cmeta">${e.y} · ${e.n}${rw>0?` · <span style="color:var(--rose)">↺ ×${rw}</span>`:''}</div>
+        </div>
+        ${starsHtml}
+        <span class="cbadge ${e.xmen&&e.type==='film'?'bx':BADGE[e.type]||'bf'}">${e.xmen&&e.type==='film'?'X-Men':BLABEL[e.type]||e.type}</span>
+        ${!isUpcoming?`<button class="expand-btn" title="Notes & rewatch">✎</button>`:''}
+        <div class="ccheck">${isD?'✓':''}</div>`;
+
+      // Detail panel (sibling, not child)
+      let detail = null;
+      if(!isUpcoming){
+        detail = document.createElement('div');
+        detail.className='detail';
+        detail.innerHTML=`
+          <div class="detail-row">
+            <span class="detail-label">Rewatched</span>
+            <div class="rewatch-wrap">
+              <button class="rw-btn rw-minus">−</button>
+              <span class="rw-count">${rw}</span>
+              <button class="rw-btn rw-plus">+</button>
+              <span class="rw-label">time${rw!==1?'s':''}</span>
+            </div>
+          </div>
+          <div class="detail-row" style="align-items:flex-start;flex-direction:column;gap:6px">
+            <div style="display:flex;align-items:center">
+              <span class="detail-label">My Notes</span>
+              <span class="note-saved" id="ns-${e.id}">saved ✓</span>
+            </div>
+            <textarea class="note-area" placeholder="What did you think? Favourite moments, theories, quotes…">${notes[e.id]||''}</textarea>
+          </div>`;
+
+        // Rewatch buttons
+        detail.querySelector('.rw-plus').addEventListener('click',ev=>{
+          ev.stopPropagation();
+          rewatches[e.id]=(rewatches[e.id]||0)+1;
+          save();
+          detail.querySelector('.rw-count').textContent=rewatches[e.id];
+          detail.querySelector('.rw-label').textContent=`time${rewatches[e.id]!==1?'s':''}`;
+          card.querySelector('.cmeta').innerHTML=`${e.y} · ${e.n}${rewatches[e.id]>0?` · <span style="color:var(--rose)">↺ ×${rewatches[e.id]}</span>`:''}`;
+          toast(`↺ Rewatch ×${rewatches[e.id]}`);
+        });
+        detail.querySelector('.rw-minus').addEventListener('click',ev=>{
+          ev.stopPropagation();
+          rewatches[e.id]=Math.max(0,(rewatches[e.id]||0)-1);
+          save();
+          detail.querySelector('.rw-count').textContent=rewatches[e.id];
+          detail.querySelector('.rw-label').textContent=`time${rewatches[e.id]!==1?'s':''}`;
+          card.querySelector('.cmeta').innerHTML=`${e.y} · ${e.n}${rewatches[e.id]>0?` · <span style="color:var(--rose)">↺ ×${rewatches[e.id]}</span>`:''}`;
+        });
+
+        // Notes autosave
+        let noteTimer;
+        detail.querySelector('.note-area').addEventListener('input',ev=>{
+          ev.stopPropagation();
+          notes[e.id]=ev.target.value;
+          clearTimeout(noteTimer);
+          noteTimer=setTimeout(()=>{
+            save();
+            const ns=document.getElementById(`ns-${e.id}`);
+            if(ns){ns.classList.add('show');setTimeout(()=>ns.classList.remove('show'),1500);}
+          },600);
+        });
+        detail.querySelector('.note-area').addEventListener('click',ev=>ev.stopPropagation());
+      }
+
+      // Star click
+      card.querySelector('.stars').addEventListener('click',ev=>{
+        const btn=ev.target.closest('.star-btn');
+        if(!btn)return;
+        ev.stopPropagation();
+        const sid=parseInt(card.dataset.id);
+        const val=parseInt(btn.dataset.star);
+        ratings[sid]=ratings[sid]===val?0:val;
+        save();
+        const wrap=card.querySelector('.stars');
+        wrap.classList.toggle('rated',ratings[sid]>0);
+        wrap.querySelectorAll('.star-btn').forEach((b,i)=>b.classList.toggle('lit',i<ratings[sid]));
+        if(ratings[sid]>0)toast('★'.repeat(ratings[sid]));
+      });
+
+      // Expand button
+      if(!isUpcoming){
+        card.querySelector('.expand-btn').addEventListener('click',ev=>{
+          ev.stopPropagation();
+          const isOpen=detail.classList.toggle('open');
+          card.querySelector('.expand-btn').classList.toggle('open',isOpen);
+          card.style.borderRadius=isOpen?'12px 12px 0 0':'12px';
+        });
+      }
+
+      card.addEventListener('click',()=>toggle(e.id,e.type,card,phase.color));
+      grp.appendChild(card);
+      if(detail)grp.appendChild(detail);
+    });
+    list.appendChild(grp);
+  });
+  applyFilter();
+  progress();
+}
+
+// ── TOGGLE ────────────────────────────────────────────────────────────────
+function toggle(id,type,card,phaseColor){
+  if(type==='upcoming')return;
+  if(watched.has(id)){
+    watched.delete(id);
+    toast('Removed from watched');
+  } else {
+    watched.add(id);
+    toast('✓ Watched!');
+    card.classList.add('just-done');
+    setTimeout(()=>card.classList.remove('just-done'),700);
+  }
+  const isD=watched.has(id);
+  card.classList.toggle('done',isD);
+  if(!card.dataset.xmen||card.dataset.xmen==='0')
+    card.style.borderLeftColor=isD?'#52d68a50':phaseColor+'90';
+  card.querySelector('.ccheck').textContent=isD?'✓':'';
+  card.querySelector('.ctitle').style.textDecoration=isD?'line-through':'';
+  save();applyFilter();progress();
+}
+
+// ── FILTER ────────────────────────────────────────────────────────────────
+function applyFilter(){
+  document.querySelectorAll('.phase-group').forEach(grp=>{
+    let any=false;
+    grp.querySelectorAll('.card').forEach(card=>{
+      const id=parseInt(card.dataset.id);
+      const type=card.dataset.type;
+      const xmen=card.dataset.xmen==='1';
+      const isD=watched.has(id);
+      const title=card.dataset.title||'';
+      let vis=true;
+      if(query&&!title.includes(query.toLowerCase()))vis=false;
+      if(!query){
+        if(filter==='done'&&!isD)vis=false;
+        if(filter==='unwatched'&&(isD||type==='upcoming'))vis=false;
+        if(filter==='film'&&type!=='film')vis=false;
+        if(filter==='series'&&type!=='series')vis=false;
+        if(filter==='special'&&type!=='special')vis=false;
+        if(filter==='xmen'&&!xmen)vis=false;
+        if(filter==='rated'&&!(ratings[id]>0))vis=false;
+      }
+      card.classList.toggle('hide',!vis);
+      if(vis)any=true;
+    });
+    grp.style.display=any?'':'none';
+  });
+}
+
+// ── EVENTS ────────────────────────────────────────────────────────────────
+document.querySelectorAll('.fbtn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.fbtn').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    filter=b.dataset.f;
+    document.getElementById('search').value='';
+    query='';
+    applyFilter();
+  });
+});
+
+document.getElementById('rbtn').addEventListener('click',()=>{
+  if(!confirm('Reset all progress? This cannot be undone.'))return;
+  watched.clear();save();render();toast('Progress reset');
+});
+
+document.getElementById('search').addEventListener('input',e=>{
+  query=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.fbtn').forEach(x=>x.classList.remove('on'));
+  document.querySelector('[data-f="all"]').classList.add('on');
+  filter='all';
+  applyFilter();
+});
+
+render();
+</script>
+</body>
+</html>
